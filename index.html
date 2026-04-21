@@ -1,69 +1,73 @@
-
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 로블록스 게임 추천기</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  .wrap { padding: 1.5rem 1rem; max-width: 680px; margin: auto; }
-  .top-title { text-align: center; font-size: 22px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
-  .top-sub { text-align: center; font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  body { font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif; background: #f7f5ff; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .wrap { width: 100%; max-width: 680px; }
+  .top-title { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 6px; color: #1a1a2e; }
+  .top-sub { text-align: center; font-size: 14px; color: #6b6b8a; margin-bottom: 1.75rem; }
   .step-indicator { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
-  .dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); color: var(--color-text-secondary); transition: all 0.3s; }
+  .dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; border: 2px solid #ddd; background: #fff; color: #aaa; transition: all 0.3s; }
   .dot.active { background: #AFA9EC; color: #26215C; border-color: #7F77DD; }
   .dot.done { background: #9FE1CB; color: #04342C; border-color: #1D9E75; }
-  .question-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
-  .q-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
-  .q-text { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
-  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .question-card { background: #fff; border: 1.5px solid #e8e4f8; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(127,119,221,0.08); }
+  .q-label { font-size: 13px; color: #9b8fcf; margin-bottom: 6px; font-weight: 500; }
+  .q-text { font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 1.25rem; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
   .opt-btn {
-    padding: 10px 8px;
-    border-radius: var(--border-radius-md);
-    border: 2.5px solid var(--color-border-tertiary);
-    background: var(--color-background-secondary);
-    font-size: 14px; font-weight: 400;
-    color: var(--color-text-primary);
+    padding: 12px 8px;
+    border-radius: 10px;
+    border: 2.5px solid #e0daf5;
+    background: #f7f5ff;
+    font-size: 14px; font-weight: 500;
+    color: #3a3a5c;
     cursor: pointer; text-align: center;
     transition: all 0.15s;
     line-height: 1.4;
   }
-  .opt-btn:hover {
-    border-color: #AFA9EC;
-    background: #EEEDFE;
-    color: #3C3489;
-  }
+  .opt-btn:hover { border-color: #AFA9EC; background: #EEEDFE; color: #3C3489; }
   .opt-btn.selected {
     border: 3px solid #534AB7;
     background: #7F77DD;
-    color: #ffffff;
-    font-weight: 500;
-    box-shadow: 0 0 0 3px #CECBF6;
-    transform: scale(1.04);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 0 0 4px #CECBF6;
+    transform: scale(1.05);
   }
-  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
-  .nav-btn { padding: 8px 20px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; font-size: 14px; color: var(--color-text-primary); cursor: pointer; }
-  .nav-btn:hover { background: var(--color-background-secondary); }
-  .nav-btn.primary { background: #AFA9EC; border-color: #7F77DD; color: #26215C; font-weight: 500; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; }
+  .nav-btn { padding: 10px 22px; border-radius: 10px; border: 1.5px solid #c8c0e8; background: transparent; font-size: 14px; color: #3a3a5c; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+  .nav-btn:hover { background: #f0eeff; }
+  .nav-btn.primary { background: #AFA9EC; border-color: #7F77DD; color: #26215C; font-weight: 700; }
   .nav-btn.primary:hover { background: #CECBF6; }
-  .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .result-wrap { animation: popIn 0.4s ease; }
   @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-  .result-title { text-align: center; font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
-  .result-sub { text-align: center; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  .result-title { text-align: center; font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .result-sub { text-align: center; font-size: 13px; color: #6b6b8a; margin-bottom: 1rem; }
   .result-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.25rem; }
-  .tab-btn { padding: 8px 18px; border-radius: 999px; border: 2px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-size: 13px; font-weight: 400; color: var(--color-text-primary); cursor: pointer; transition: all 0.2s; }
+  .tab-btn { padding: 9px 20px; border-radius: 999px; border: 2px solid #e0daf5; background: #f7f5ff; font-size: 13px; font-weight: 500; color: #3a3a5c; cursor: pointer; transition: all 0.2s; }
   .tab-btn:hover { border-color: #FAC775; background: #FAEEDA; color: #412402; }
-  .tab-btn.tab-active { background: #FAC775; border-color: #EF9F27; color: #412402; font-weight: 500; }
-  .game-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
-  .game-icon { width: 44px; height: 44px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-  .game-name { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
-  .game-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
-  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); margin-right: 4px; margin-bottom: 4px; }
-  .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 8px; }
-  .hot-label { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); background: #FAC775; color: #412402; margin-bottom: 6px; }
-  .retry-btn { display: block; margin: 1rem auto 0; padding: 10px 28px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; font-size: 14px; color: var(--color-text-primary); cursor: pointer; }
-  .retry-btn:hover { background: var(--color-background-secondary); }
-  .progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 2px; background: #AFA9EC; transition: width 0.4s ease; }
-  .section-title { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; text-align: center; }
+  .tab-btn.tab-active { background: #FAC775; border-color: #EF9F27; color: #412402; font-weight: 700; }
+  .game-card { background: #fff; border: 1.5px solid #e8e4f8; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; box-shadow: 0 1px 6px rgba(0,0,0,0.04); }
+  .game-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .game-name { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+  .game-desc { font-size: 13px; color: #5a5a7a; line-height: 1.6; }
+  .tag { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 8px; margin-right: 4px; margin-bottom: 4px; font-weight: 500; }
+  .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 6px; }
+  .hot-label { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 8px; background: #FAC775; color: #412402; margin-bottom: 6px; font-weight: 600; }
+  .retry-btn { display: block; margin: 1.25rem auto 0; padding: 11px 30px; border-radius: 10px; border: 1.5px solid #c8c0e8; background: #fff; font-size: 14px; color: #3a3a5c; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+  .retry-btn:hover { background: #f0eeff; }
+  .progress-bar { height: 5px; background: #e8e4f8; border-radius: 3px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #AFA9EC, #7F77DD); transition: width 0.4s ease; }
+  .section-title { font-size: 14px; font-weight: 600; color: #6b6b8a; margin-bottom: 12px; text-align: center; }
+  .no-result { text-align: center; padding: 2rem; color: #6b6b8a; font-size: 15px; }
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <div class="top-title">🎮 로블록스 게임 추천기</div>
   <div class="top-sub">5가지 질문에 답하면 딱 맞는 게임을 알려줄게!</div>
@@ -87,9 +91,9 @@ const trending = [
   { rank:5, icon:"💎", color:"#FAC775", tc:"#412402", name:"광석을 잡으세요!", desc:"산소통을 메고 더 깊은 동굴로 들어가며 더 좋은 보석을 캐고 산소통·무게추·로프를 업그레이드하는 게임", tags:["타이쿤","수집","어드벤처"] }
 ];
 
-const rankColors = ["#EF9F27","#B4B2A9","#D85A30","#AFA9EC","#9FE1CB"];
-const rankBg = ["#FAEEDA","#F1EFE8","#FAECE7","#EEEDFE","#E1F5EE"];
-const rankTc = ["#412402","#2C2C2A","#4A1B0C","#26215C","#04342C"];
+const rankColors=["#EF9F27","#B4B2A9","#D85A30","#AFA9EC","#9FE1CB"];
+const rankBg=["#FAEEDA","#F1EFE8","#FAECE7","#EEEDFE","#E1F5EE"];
+const rankTc=["#412402","#2C2C2A","#4A1B0C","#26215C","#04342C"];
 
 const games = {
   "잊혀진 세계":{ icon:"🐺", color:"#C0DD97", tc:"#173404", desc:"원하는 늑대 캐릭터를 골라 숲 맵에서 상황극 (전투 없음)", tags:["키우기","동물","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=3;if(a.vibe==="동물")s+=3;if(a.activity==="상황극")s+=3;if(a.battle==="전투 없음")s+=2;if(a.who==="모르는 사람들도 같이")s+=2;return s;}},
@@ -126,16 +130,16 @@ const games = {
   "자연재해 서바이벌":{ icon:"🌪️", color:"#D3D1C7", tc:"#2C2C2A", desc:"지진, 화산 폭발, 토네이도 등 갑작스러운 재해 속에서 안전한 곳으로 재빨리 대피하는 게임 (전투 없음)", tags:["무관","생존","선택","전투없음"], score(a){let s=0;if(a.genre==="무관")s+=3;if(a.activity==="선택"||a.activity==="타워")s+=2;if(a.battle==="전투 없음"||a.battle==="상관없음")s+=2;if(a.who==="친구랑"||a.who==="모르는 사람들도 같이")s+=2;return s;}}
 };
 
-let step = 0, answers = {}, resultTab = 'rec';
+let step=0, answers={}, resultTab='rec';
 
-function render() {
-  const app = document.getElementById('app');
-  step < questions.length ? renderQuestion(app) : renderResult(app);
+function render(){
+  const app=document.getElementById('app');
+  step<questions.length?renderQuestion(app):renderResult(app);
 }
 
-function renderQuestion(app) {
-  const q = questions[step];
-  app.innerHTML = `
+function renderQuestion(app){
+  const q=questions[step];
+  app.innerHTML=`
     <div class="step-indicator">
       ${questions.map((_,i)=>`<div class="dot ${i<step?'done':i===step?'active':''}">${i<step?'✓':i+1}</div>`).join('')}
     </div>
@@ -155,15 +159,15 @@ function renderQuestion(app) {
     </div>`;
 }
 
-function renderResult(app) {
-  const summary = Object.values(answers).join(' · ');
-  const scored = Object.entries(games).map(([name,g])=>({name,...g,s:g.score(answers)})).sort((a,b)=>b.s-a.s).filter(g=>g.s>0).slice(0,3);
-  const medals = ['🥇','🥈','🥉'];
-  let recHtml = scored.length===0
-    ? `<div style="text-align:center;padding:2rem;color:var(--color-text-secondary)">딱 맞는 게임을 못 찾겠어... 다시 해볼까?</div>`
-    : scored.map((g,i)=>`<div class="game-card"><div class="game-icon" style="background:${g.color}">${g.icon}</div><div style="flex:1"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-size:14px">${medals[i]}</span><span class="game-name">${g.name}</span></div><div class="game-desc">${g.desc}</div><div style="margin-top:8px">${g.tags.map(t=>`<span class="tag" style="background:${g.color};color:${g.tc}">${t}</span>`).join('')}</div></div></div>`).join('');
-  let trendHtml = `<div class="section-title">지금 로블록스에서 가장 핫한 게임들이야!</div>`+trending.map((g,i)=>`<div class="game-card"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0"><div class="game-icon" style="background:${g.color}">${g.icon}</div><div class="rank-badge" style="background:${rankBg[i]};color:${rankTc[i]};border:1.5px solid ${rankColors[i]}">${g.rank}위</div></div><div style="flex:1"><div style="margin-bottom:2px"><span class="hot-label">인기 ${g.rank}위</span></div><div class="game-name">${g.name}</div><div class="game-desc">${g.desc}</div><div style="margin-top:8px">${g.tags.map(t=>`<span class="tag" style="background:${g.color};color:${g.tc}">${t}</span>`).join('')}</div></div></div>`).join('');
-  app.innerHTML = `<div class="result-wrap"><div class="result-title">✨ 추천 게임이 도착했어!</div><div class="result-sub">${summary}</div><div class="result-btns"><button class="tab-btn${resultTab==='rec'?' tab-active':''}" onclick="switchTab('rec')">🎯 내 추천 게임</button><button class="tab-btn${resultTab==='trend'?' tab-active':''}" onclick="switchTab('trend')">🔥 인기 게임</button></div><div id="tab-content">${resultTab==='rec'?recHtml:trendHtml}</div><button class="retry-btn" onclick="reset()">🔄 다시 추천받기</button></div>`;
+function renderResult(app){
+  const summary=Object.values(answers).join(' · ');
+  const scored=Object.entries(games).map(([name,g])=>({name,...g,s:g.score(answers)})).sort((a,b)=>b.s-a.s).filter(g=>g.s>0).slice(0,3);
+  const medals=['🥇','🥈','🥉'];
+  let recHtml=scored.length===0
+    ?`<div class="no-result">딱 맞는 게임을 못 찾겠어... 다시 해볼까?</div>`
+    :scored.map((g,i)=>`<div class="game-card"><div class="game-icon" style="background:${g.color}">${g.icon}</div><div style="flex:1"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-size:15px">${medals[i]}</span><span class="game-name">${g.name}</span></div><div class="game-desc">${g.desc}</div><div style="margin-top:8px">${g.tags.map(t=>`<span class="tag" style="background:${g.color};color:${g.tc}">${t}</span>`).join('')}</div></div></div>`).join('');
+  let trendHtml=`<div class="section-title">지금 로블록스에서 가장 핫한 게임들이야!</div>`+trending.map((g,i)=>`<div class="game-card"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0"><div class="game-icon" style="background:${g.color}">${g.icon}</div><div class="rank-badge" style="background:${rankBg[i]};color:${rankTc[i]};border:1.5px solid ${rankColors[i]}">${g.rank}위</div></div><div style="flex:1"><div style="margin-bottom:2px"><span class="hot-label">인기 ${g.rank}위</span></div><div class="game-name">${g.name}</div><div class="game-desc">${g.desc}</div><div style="margin-top:8px">${g.tags.map(t=>`<span class="tag" style="background:${g.color};color:${g.tc}">${t}</span>`).join('')}</div></div></div>`).join('');
+  app.innerHTML=`<div class="result-wrap"><div class="result-title">✨ 추천 게임이 도착했어!</div><div class="result-sub">${summary}</div><div class="result-btns"><button class="tab-btn${resultTab==='rec'?' tab-active':''}" onclick="switchTab('rec')">🎯 내 추천 게임</button><button class="tab-btn${resultTab==='trend'?' tab-active':''}" onclick="switchTab('trend')">🔥 인기 게임</button></div><div id="tab-content">${resultTab==='rec'?recHtml:trendHtml}</div><button class="retry-btn" onclick="reset()">🔄 다시 추천받기</button></div>`;
 }
 
 function switchTab(tab){resultTab=tab;renderResult(document.getElementById('app'));}
@@ -173,3 +177,5 @@ function goBack(){if(step>0){step--;render();}}
 function reset(){step=0;answers={};resultTab='rec';render();}
 render();
 </script>
+</body>
+</html>
