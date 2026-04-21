@@ -1,0 +1,175 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .wrap { padding: 1.5rem 1rem; max-width: 680px; margin: auto; }
+  .top-title { text-align: center; font-size: 22px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
+  .top-sub { text-align: center; font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .step-indicator { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); color: var(--color-text-secondary); transition: all 0.3s; }
+  .dot.active { background: #AFA9EC; color: #26215C; border-color: #7F77DD; }
+  .dot.done { background: #9FE1CB; color: #04342C; border-color: #1D9E75; }
+  .question-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .q-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .q-text { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .opt-btn {
+    padding: 10px 8px;
+    border-radius: var(--border-radius-md);
+    border: 2.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    font-size: 14px; font-weight: 400;
+    color: var(--color-text-primary);
+    cursor: pointer; text-align: center;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover {
+    border-color: #AFA9EC;
+    background: #EEEDFE;
+    color: #3C3489;
+  }
+  .opt-btn.selected {
+    border: 3px solid #534AB7;
+    background: #7F77DD;
+    color: #ffffff;
+    font-weight: 500;
+    box-shadow: 0 0 0 3px #CECBF6;
+    transform: scale(1.04);
+  }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+  .nav-btn { padding: 8px 20px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; font-size: 14px; color: var(--color-text-primary); cursor: pointer; }
+  .nav-btn:hover { background: var(--color-background-secondary); }
+  .nav-btn.primary { background: #AFA9EC; border-color: #7F77DD; color: #26215C; font-weight: 500; }
+  .nav-btn.primary:hover { background: #CECBF6; }
+  .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-wrap { animation: popIn 0.4s ease; }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  .result-title { text-align: center; font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .result-sub { text-align: center; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  .result-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.25rem; }
+  .tab-btn { padding: 8px 18px; border-radius: 999px; border: 2px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-size: 13px; font-weight: 400; color: var(--color-text-primary); cursor: pointer; transition: all 0.2s; }
+  .tab-btn:hover { border-color: #FAC775; background: #FAEEDA; color: #412402; }
+  .tab-btn.tab-active { background: #FAC775; border-color: #EF9F27; color: #412402; font-weight: 500; }
+  .game-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .game-icon { width: 44px; height: 44px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .game-name { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .game-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); margin-right: 4px; margin-bottom: 4px; }
+  .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 8px; }
+  .hot-label { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); background: #FAC775; color: #412402; margin-bottom: 6px; }
+  .retry-btn { display: block; margin: 1rem auto 0; padding: 10px 28px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; font-size: 14px; color: var(--color-text-primary); cursor: pointer; }
+  .retry-btn:hover { background: var(--color-background-secondary); }
+  .progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: #AFA9EC; transition: width 0.4s ease; }
+  .section-title { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 10px; text-align: center; }
+</style>
+
+<div class="wrap">
+  <div class="top-title">🎮 로블록스 게임 추천기</div>
+  <div class="top-sub">5가지 질문에 답하면 딱 맞는 게임을 알려줄게!</div>
+  <div id="app"></div>
+</div>
+
+<script>
+const questions = [
+  { q:"원하는 장르가 뭐야?", emoji:"🎪", key:"genre", opts:["타이쿤","공포","키우기","점프맵","무관"] },
+  { q:"좋아하는 분위기가 있어?", emoji:"✨", key:"vibe", opts:["귀여움","마법","동물","아무거나"] },
+  { q:"누구랑 같이 할 거야?", emoji:"👥", key:"who", opts:["나 혼자","친구랑","모르는 사람들도 같이"] },
+  { q:"게임에서 뭘 주로 하고 싶어?", emoji:"🌟", key:"activity", opts:["상황극","타워","선택","힐링"] },
+  { q:"싸우는 게 들어가면 어때?", emoji:"⚔️", key:"battle", opts:["PVP 게임","상관없음","전투 없음"] }
+];
+
+const trending = [
+  { rank:1, icon:"🌱", color:"#C0DD97", tc:"#173404", name:"Grow a Garden", desc:"돈을 모아 농장에 희귀한 씨앗들을 심고 펫을 키우며 농장을 점점 확장하는 농장 게임", tags:["키우기","농장","수집"] },
+  { rank:2, icon:"🌲", color:"#D3D1C7", tc:"#2C2C2A", name:"99Nights in the Forest", desc:"친구들·다른 사람들과 함께 괴물이 사는 숲에서 음식을 먹고 자원을 구하며 생존하는 공포/서바이벌 게임", tags:["공포","서바이벌","친구랑"] },
+  { rank:3, icon:"🧠", color:"#CECBF6", tc:"#26215C", name:"브레인로트가 되세요!", desc:"직접 브레인롯이 되어 플레이어 NPC에게 잡혀가 브레인롯을 훔쳐 속도를 강화하고 더 좋은 브레인롯을 얻는 게임", tags:["무관","수집","PVP"] },
+  { rank:4, icon:"🎨", color:"#F4C0D1", tc:"#4B1528", name:"숫자에 의한 음악 페인트", desc:"그림을 골라 넓은 숫자 판 위에 숫자에 알맞는 색을 칠해 그림을 완성하는 힐링 게임", tags:["힐링","귀여움","혼자"] },
+  { rank:5, icon:"💎", color:"#FAC775", tc:"#412402", name:"광석을 잡으세요!", desc:"산소통을 메고 더 깊은 동굴로 들어가며 더 좋은 보석을 캐고 산소통·무게추·로프를 업그레이드하는 게임", tags:["타이쿤","수집","어드벤처"] }
+];
+
+const rankColors = ["#EF9F27","#B4B2A9","#D85A30","#AFA9EC","#9FE1CB"];
+const rankBg = ["#FAEEDA","#F1EFE8","#FAECE7","#EEEDFE","#E1F5EE"];
+const rankTc = ["#412402","#2C2C2A","#4A1B0C","#26215C","#04342C"];
+
+const games = {
+  "잊혀진 세계":{ icon:"🐺", color:"#C0DD97", tc:"#173404", desc:"원하는 늑대 캐릭터를 골라 숲 맵에서 상황극 (전투 없음)", tags:["키우기","동물","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=3;if(a.vibe==="동물")s+=3;if(a.activity==="상황극")s+=3;if(a.battle==="전투 없음")s+=2;if(a.who==="모르는 사람들도 같이")s+=2;return s;}},
+  "사바나 라이프":{ icon:"🦁", color:"#FAC775", tc:"#412402", desc:"퀘스트로 돈을 모아 동물을 구매하고 사바나 맵에서 상황극/생존 (전투 있음)", tags:["키우기","동물","상황극","힐링"], score(a){let s=0;if(a.genre==="키우기")s+=3;if(a.vibe==="동물")s+=3;if(a.activity==="상황극"||a.activity==="힐링")s+=2;if(a.battle!=="전투 없음")s+=2;if(a.who==="모르는 사람들도 같이")s+=2;return s;}},
+  "warrior cats":{ icon:"🐱", color:"#F4C0D1", tc:"#4B1528", desc:"나만의 고양이 캐릭터를 만들고 장신구로 꾸며 상황극 (전투 없음)", tags:["키우기","동물","귀여움","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=3;if(a.vibe==="동물"||a.vibe==="귀여움")s+=3;if(a.activity==="상황극")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "입양하세요":{ icon:"🐣", color:"#9FE1CB", tc:"#04342C", desc:"돈을 모아 펫을 입양하고 캐릭터를 꾸며 상황극/키우기 (전투 없음)", tags:["키우기","귀여움","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=3;if(a.vibe==="귀여움")s+=3;if(a.who==="친구랑")s+=2;if(a.activity==="상황극")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "gacha online":{ icon:"🌸", color:"#F4C0D1", tc:"#4B1528", desc:"귀여운 2D 캐릭터를 꾸며 상황극 (전투 없음)", tags:["키우기","귀여움","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=2;if(a.vibe==="귀여움")s+=3;if(a.who==="나 혼자")s+=2;if(a.activity==="상황극")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "Metro life":{ icon:"🏙️", color:"#B5D4F4", tc:"#042C53", desc:"캐릭터를 꾸며 상황극 (전투 없음)", tags:["키우기","귀여움","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=2;if(a.vibe==="귀여움"||a.vibe==="아무거나")s+=2;if(a.who==="친구랑")s+=2;if(a.activity==="상황극")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "메이플 병원":{ icon:"🏥", color:"#9FE1CB", tc:"#04342C", desc:"병원 맵에서 역할을 선택하고 상황극 (전투 없음)", tags:["키우기","귀여움","선택","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=2;if(a.vibe==="귀여움")s+=2;if(a.who==="나 혼자")s+=2;if(a.activity==="상황극"||a.activity==="선택")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "도어즈":{ icon:"🚪", color:"#D3D1C7", tc:"#2C2C2A", desc:"괴물들을 피해 숨고 높은 층에 올라가는 공포 게임 (전투 없음)", tags:["공포","선택","전투없음"], score(a){let s=0;if(a.genre==="공포")s+=5;if(a.who==="친구랑")s+=2;if(a.activity==="선택")s+=2;return s;}},
+  "무지개 친구":{ icon:"🌈", color:"#F4C0D1", tc:"#4B1528", desc:"알록달록한 괴물들을 피해 숨고 탈출하는 공포 게임 (전투 없음)", tags:["공포","선택","전투없음"], score(a){let s=0;if(a.genre==="공포")s+=5;if(a.who==="친구랑")s+=2;if(a.activity==="선택")s+=2;return s;}},
+  "이베이드":{ icon:"👾", color:"#D3D1C7", tc:"#2C2C2A", desc:"무섭고 웃긴 넥스트봇 괴물들을 피해 미끄러지듯 도망치고 쓰러진 친구를 구출하는 생존 게임 (전투 없음)", tags:["공포","친구랑","생존","전투없음"], score(a){let s=0;if(a.genre==="공포")s+=5;if(a.who==="친구랑")s+=3;if(a.battle==="전투 없음"||a.battle==="상관없음")s+=2;return s;}},
+  "숨바꼭질 익스트림":{ icon:"🫣", color:"#FAC775", tc:"#412402", desc:"거대한 방이나 부엌에서 아주 작아진 캐릭터가 되어 술래를 피해 숨는 게임 (전투 없음)", tags:["공포","귀여움","선택","전투없음"], score(a){let s=0;if(a.genre==="공포"||a.genre==="무관")s+=3;if(a.vibe==="귀여움"||a.vibe==="아무거나")s+=2;if(a.who==="친구랑")s+=2;if(a.activity==="선택")s+=2;if(a.battle==="전투 없음")s+=2;return s;}},
+  "타워 오브 헬":{ icon:"🗼", color:"#FAC775", tc:"#412402", desc:"깰 때마다 실력 등급이 표시되는 실력 측정 타워 (전투 없음)", tags:["점프맵","타워","전투없음"], score(a){let s=0;if(a.genre==="점프맵")s+=5;if(a.activity==="타워")s+=3;if(a.battle==="전투 없음")s+=2;if(a.who==="나 혼자")s+=2;return s;}},
+  "회오리 마스터":{ icon:"🌀", color:"#CECBF6", tc:"#26215C", desc:"점점 두꺼워지는 회오리를 넘는 점프맵 (전투 없음)", tags:["점프맵","전투없음"], score(a){let s=0;if(a.genre==="점프맵")s+=5;if(a.battle==="전투 없음")s+=2;if(a.activity==="타워")s+=2;return s;}},
+  "잼민이는 못 깨는 타워":{ icon:"🏆", color:"#9FE1CB", tc:"#04342C", desc:"귀여운 디자인의 점프맵 타워 (전투 없음)", tags:["점프맵","귀여움","타워","전투없음"], score(a){let s=0;if(a.genre==="점프맵")s+=5;if(a.vibe==="귀여움")s+=2;if(a.who==="친구랑")s+=2;if(a.activity==="타워")s+=3;return s;}},
+  "스피드 런 4":{ icon:"💨", color:"#B5D4F4", tc:"#042C53", desc:"신나는 배경음악과 함께 엄청나게 빠른 속도로 장애물을 피해 달리는 점프맵 (전투 없음)", tags:["점프맵","스피드","전투없음"], score(a){let s=0;if(a.genre==="점프맵")s+=5;if(a.activity==="타워")s+=2;if(a.battle==="전투 없음")s+=2;return s;}},
+  "바닥은 용암이다":{ icon:"🌋", color:"#F0997B", tc:"#4A1B0C", desc:"용암이 차오를 때 블록들을 밟고 가장 높은 곳으로 올라가는 눈치 게임 (전투 없음)", tags:["점프맵","무관","전투없음"], score(a){let s=0;if(a.genre==="점프맵"||a.genre==="무관")s+=4;if(a.activity==="타워"||a.activity==="선택")s+=2;if(a.battle==="전투 없음"||a.battle==="상관없음")s+=2;return s;}},
+  "베드워즈":{ icon:"🛏️", color:"#F7C1C1", tc:"#501313", desc:"팀을 나눠 침대를 지키며 싸우는 PVP 게임 (전투 있음)", tags:["PVP","팀전"], score(a){let s=0;if(a.battle==="PVP 게임")s+=5;if(a.who==="친구랑")s+=2;if(a.genre==="무관")s+=2;return s;}},
+  "라이벌":{ icon:"⚔️", color:"#F7C1C1", tc:"#501313", desc:"돈을 모아 더 좋은 무기를 사서 전투하는 게임 (전투 있음)", tags:["PVP","전투"], score(a){let s=0;if(a.battle==="PVP 게임")s+=5;if(a.who==="친구랑")s+=2;if(a.genre==="무관")s+=2;return s;}},
+  "하이퍼샷":{ icon:"🔫", color:"#F0997B", tc:"#4A1B0C", desc:"돈을 모아 더 좋은 무기를 사서 팀전을 하는 총 게임 (전투 있음)", tags:["PVP","팀전"], score(a){let s=0;if(a.battle==="PVP 게임")s+=5;if(a.who==="친구랑")s+=3;if(a.genre==="무관")s+=2;return s;}},
+  "에픽 미니게임즈":{ icon:"🎲", color:"#FAC775", tc:"#412402", desc:"달리기, 피하기, 팀전 등 짧고 재밌는 미니게임들이 무작위로 나오는 게임 (전투 있음/없음 섞임)", tags:["무관","미니게임","친구랑"], score(a){let s=0;if(a.genre==="무관")s+=3;if(a.who==="친구랑")s+=3;if(a.battle==="상관없음")s+=3;if(a.activity==="선택")s+=2;return s;}},
+  "내 동물원":{ icon:"🦒", color:"#FAC775", tc:"#412402", desc:"돈을 모아 동물원을 확장하는 타이쿤 게임 (전투 없음)", tags:["타이쿤","동물","전투없음"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.vibe==="동물")s+=3;if(a.who==="친구랑")s+=2;if(a.activity==="상황극")s+=2;if(a.battle==="전투 없음")s+=2;return s;}},
+  "엘레멘탈 파워 타이쿤":{ icon:"⚡", color:"#CECBF6", tc:"#26215C", desc:"원하는 초능력을 선택하고 돈을 모아 더 좋은 기술을 쓰는 게임 (전투 있음)", tags:["타이쿤","마법","선택","PVP"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.vibe==="마법")s+=3;if(a.who==="모르는 사람들도 같이")s+=2;if(a.activity==="선택"||a.activity==="상황극")s+=2;if(a.battle==="PVP 게임"||a.battle==="상관없음")s+=2;return s;}},
+  "메가 펜션 타이쿤":{ icon:"🏡", color:"#9FE1CB", tc:"#04342C", desc:"돈을 모아 펜션을 확장하는 힐링 타이쿤 게임 (전투 없음)", tags:["타이쿤","힐링","전투없음"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.activity==="힐링")s+=3;if(a.who==="나 혼자")s+=2;if(a.battle==="전투 없음")s+=2;return s;}},
+  "테마파크 타이쿤 2":{ icon:"🎡", color:"#FAC775", tc:"#412402", desc:"롤러코스터와 놀이기구를 직접 만들고 나만의 놀이공원을 꾸미며 돈을 버는 게임 (전투 없음)", tags:["타이쿤","귀여움","힐링","전투없음"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.vibe==="귀여움"||a.vibe==="아무거나")s+=2;if(a.activity==="힐링")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "베이커리 시뮬레이터":{ icon:"🍰", color:"#F4C0D1", tc:"#4B1528", desc:"맛있는 빵과 케이크를 굽고 나만의 예쁜 빵집을 키워나가는 힐링 게임 (전투 없음)", tags:["타이쿤","귀여움","힐링","전투없음"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.vibe==="귀여움")s+=3;if(a.activity==="힐링")s+=3;if(a.battle==="전투 없음")s+=2;if(a.who==="나 혼자")s+=1;return s;}},
+  "레스토랑 타이쿤 2":{ icon:"🍽️", color:"#9FE1CB", tc:"#04342C", desc:"요리사가 되어 세계 여러 나라의 음식점을 운영하고 친구들을 초대해 대접하는 게임 (전투 없음)", tags:["타이쿤","힐링","친구랑","전투없음"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.activity==="힐링"||a.activity==="상황극")s+=2;if(a.who==="친구랑")s+=3;if(a.battle==="전투 없음")s+=2;return s;}},
+  "마이 레스토랑":{ icon:"👨‍🍳", color:"#FAC775", tc:"#412402", desc:"손님 주문을 받고 요리하며 세계 최고 부자 레스토랑 사장님이 되는 게임 (전투 없음)", tags:["타이쿤","힐링","전투없음"], score(a){let s=0;if(a.genre==="타이쿤")s+=3;if(a.activity==="힐링")s+=3;if(a.who==="모르는 사람들도 같이")s+=2;if(a.battle==="전투 없음")s+=2;return s;}},
+  "브룩헤이븐":{ icon:"🏘️", color:"#B5D4F4", tc:"#042C53", desc:"멋진 집과 차를 고르고 원하는 직업을 선택해 도시에서 자유롭게 생활하는 인기 최고 상황극 게임 (전투 없음)", tags:["키우기","귀여움","선택","상황극","전투없음"], score(a){let s=0;if(a.genre==="키우기"||a.genre==="무관")s+=3;if(a.vibe==="귀여움"||a.vibe==="아무거나")s+=2;if(a.activity==="상황극"||a.activity==="선택")s+=4;if(a.battle==="전투 없음")s+=2;if(a.who==="친구랑"||a.who==="모르는 사람들도 같이")s+=2;return s;}},
+  "라이브토피아":{ icon:"🌆", color:"#CECBF6", tc:"#26215C", desc:"숨겨진 비밀 장소를 탐험하고 펫을 키우며 나만의 도시 생활을 즐기는 상황극 게임 (전투 없음)", tags:["키우기","귀여움","상황극","탐험","전투없음"], score(a){let s=0;if(a.genre==="키우기"||a.genre==="무관")s+=2;if(a.vibe==="귀여움")s+=2;if(a.activity==="상황극"||a.activity==="힐링")s+=3;if(a.battle==="전투 없음")s+=2;if(a.who==="친구랑")s+=2;return s;}},
+  "피자가게에서 일하기":{ icon:"🍕", color:"#F0997B", tc:"#4A1B0C", desc:"친구들과 요리사·배달원·계산원 역할을 나눠 피자가게를 운영하고 월급으로 내 집을 꾸미는 게임 (전투 없음)", tags:["타이쿤","귀여움","상황극","친구랑","전투없음"], score(a){let s=0;if(a.genre==="타이쿤"||a.genre==="무관")s+=2;if(a.vibe==="귀여움"||a.vibe==="아무거나")s+=2;if(a.activity==="상황극"||a.activity==="힐링")s+=2;if(a.who==="친구랑")s+=4;if(a.battle==="전투 없음")s+=2;return s;}},
+  "펫 시뮬레이터 99":{ icon:"🐹", color:"#F4C0D1", tc:"#4B1528", desc:"코인을 모아 수백 가지 귀여운 펫들을 뽑고 새로운 맵을 열어가는 수집형 게임 (전투 없음)", tags:["키우기","귀여움","수집","전투없음"], score(a){let s=0;if(a.genre==="키우기")s+=4;if(a.vibe==="귀여움")s+=4;if(a.activity==="힐링")s+=2;if(a.battle==="전투 없음")s+=2;return s;}},
+  "자연재해 서바이벌":{ icon:"🌪️", color:"#D3D1C7", tc:"#2C2C2A", desc:"지진, 화산 폭발, 토네이도 등 갑작스러운 재해 속에서 안전한 곳으로 재빨리 대피하는 게임 (전투 없음)", tags:["무관","생존","선택","전투없음"], score(a){let s=0;if(a.genre==="무관")s+=3;if(a.activity==="선택"||a.activity==="타워")s+=2;if(a.battle==="전투 없음"||a.battle==="상관없음")s+=2;if(a.who==="친구랑"||a.who==="모르는 사람들도 같이")s+=2;return s;}}
+};
+
+let step = 0, answers = {}, resultTab = 'rec';
+
+function render() {
+  const app = document.getElementById('app');
+  step < questions.length ? renderQuestion(app) : renderResult(app);
+}
+
+function renderQuestion(app) {
+  const q = questions[step];
+  app.innerHTML = `
+    <div class="step-indicator">
+      ${questions.map((_,i)=>`<div class="dot ${i<step?'done':i===step?'active':''}">${i<step?'✓':i+1}</div>`).join('')}
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${(step/questions.length)*100}%"></div></div>
+    <div class="question-card">
+      <div class="q-label">질문 ${step+1} / ${questions.length}</div>
+      <div class="q-text">${q.emoji} ${q.q}</div>
+      <div class="options">
+        ${q.opts.map(o=>`<button class="opt-btn${answers[q.key]===o?' selected':''}" onclick="select('${q.key}','${o}')">${o}</button>`).join('')}
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn" onclick="goBack()" ${step===0?'style="visibility:hidden"':''}>← 이전</button>
+      <button class="nav-btn primary" onclick="goNext()" ${!answers[q.key]?'disabled':''}>
+        ${step===questions.length-1?'결과 보기 ✨':'다음 →'}
+      </button>
+    </div>`;
+}
+
+function renderResult(app) {
+  const summary = Object.values(answers).join(' · ');
+  const scored = Object.entries(games).map(([name,g])=>({name,...g,s:g.score(answers)})).sort((a,b)=>b.s-a.s).filter(g=>g.s>0).slice(0,3);
+  const medals = ['🥇','🥈','🥉'];
+  let recHtml = scored.length===0
+    ? `<div style="text-align:center;padding:2rem;color:var(--color-text-secondary)">딱 맞는 게임을 못 찾겠어... 다시 해볼까?</div>`
+    : scored.map((g,i)=>`<div class="game-card"><div class="game-icon" style="background:${g.color}">${g.icon}</div><div style="flex:1"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span style="font-size:14px">${medals[i]}</span><span class="game-name">${g.name}</span></div><div class="game-desc">${g.desc}</div><div style="margin-top:8px">${g.tags.map(t=>`<span class="tag" style="background:${g.color};color:${g.tc}">${t}</span>`).join('')}</div></div></div>`).join('');
+  let trendHtml = `<div class="section-title">지금 로블록스에서 가장 핫한 게임들이야!</div>`+trending.map((g,i)=>`<div class="game-card"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0"><div class="game-icon" style="background:${g.color}">${g.icon}</div><div class="rank-badge" style="background:${rankBg[i]};color:${rankTc[i]};border:1.5px solid ${rankColors[i]}">${g.rank}위</div></div><div style="flex:1"><div style="margin-bottom:2px"><span class="hot-label">인기 ${g.rank}위</span></div><div class="game-name">${g.name}</div><div class="game-desc">${g.desc}</div><div style="margin-top:8px">${g.tags.map(t=>`<span class="tag" style="background:${g.color};color:${g.tc}">${t}</span>`).join('')}</div></div></div>`).join('');
+  app.innerHTML = `<div class="result-wrap"><div class="result-title">✨ 추천 게임이 도착했어!</div><div class="result-sub">${summary}</div><div class="result-btns"><button class="tab-btn${resultTab==='rec'?' tab-active':''}" onclick="switchTab('rec')">🎯 내 추천 게임</button><button class="tab-btn${resultTab==='trend'?' tab-active':''}" onclick="switchTab('trend')">🔥 인기 게임</button></div><div id="tab-content">${resultTab==='rec'?recHtml:trendHtml}</div><button class="retry-btn" onclick="reset()">🔄 다시 추천받기</button></div>`;
+}
+
+function switchTab(tab){resultTab=tab;renderResult(document.getElementById('app'));}
+function select(key,val){answers[key]=val;render();}
+function goNext(){if(answers[questions[step].key]){step++;render();}}
+function goBack(){if(step>0){step--;render();}}
+function reset(){step=0;answers={};resultTab='rec';render();}
+render();
+</script>
